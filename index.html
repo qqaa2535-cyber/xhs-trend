@@ -176,14 +176,22 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a|
   track('click',{sec,cat:cat.trim().slice(0,30),title:a.textContent.trim().slice(0,80),pid})},true);
 let lastQ='',qTm;document.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(qTm);const v=e.target.value.trim();qTm=setTimeout(()=>{if(v.length>=2&&v!==lastQ){lastQ=v;track('search',{sec:'사이트 검색',q:v})}},1500)});
 document.addEventListener('change',e=>{if(e.target.id==='date')track('date',{sec:'날짜 선택'})});
+// 오늘 율표가 비어 있으면 최근 14일 안의 가장 최근 율표를 자동으로 보여준다
+let DATES=[];
+async function withPayback(R){try{const P=R&&R.payback;if(!P||P.groups.some(g=>g.tables.length))return R;
+  const t0=Date.parse(R.date);for(const d of DATES){if(d>=R.date)continue;if(t0-Date.parse(d)>14*864e5)break;
+    const O=CACHE[d]=CACHE[d]||await loadDay(d);const OP=O.payback;if(!OP||!OP.groups.some(g=>g.tables.length))continue;
+    const C=JSON.parse(JSON.stringify(R));C.payback.groups=OP.groups.map(g=>({region:g.region,tables:g.tables.map(t=>Object.assign({},t,{fresh:'recent'}))}));
+    const sd=(OP.groups.flatMap(g=>g.tables).map(t=>t.src&&t.src[1]).filter(Boolean)[0])||d.slice(5);
+    C.payback.summary=[`오늘 새로 올라온 율표 없음 — 가장 최근 표(${sd} 게시) 표시`].concat((OP.summary||[]).filter(x=>!/없음/.test(x)).slice(0,3));return C}}catch(e){}return R}
 (async()=>{
   try{
-    const idx=await loadIndex();const sel=document.getElementById('date');
+    const idx=await loadIndex();DATES=idx.dates;const sel=document.getElementById('date');
     sel.innerHTML=idx.dates.map(d=>`<option>${d}</option>`).join('');
     const want=(location.hash.match(/^#d-(\d{4}-\d{2}-\d{2})$/)||[])[1];
     const d=idx.dates.includes(want)?want:idx.dates[0];sel.value=d;
-    render(CACHE[d]=await loadDay(d));track('visit',{vt:VTYPE});buildIdx(idx.dates);let tm;document.getElementById('q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>doSearch(e.target.value),200)};
-    sel.onchange=async()=>{render(await loadDay(sel.value));history.replaceState(null,'','#d-'+sel.value)};
+    render(await withPayback(CACHE[d]=await loadDay(d)));track('visit',{vt:VTYPE});buildIdx(idx.dates);let tm;document.getElementById('q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>doSearch(e.target.value),200)};
+    sel.onchange=async()=>{render(await withPayback(CACHE[sel.value]=CACHE[sel.value]||await loadDay(sel.value)));history.replaceState(null,'','#d-'+sel.value)};
   }catch(e){document.getElementById('app').innerHTML='<div class="empty">리포트를 불러오지 못했습니다.</div>'}
 })();
 </script>
