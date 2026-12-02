@@ -219,8 +219,8 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
 }catch(e){}return out}
 function renderKB(kb){const box=document.getElementById('payback');if(!box)return;const old=document.getElementById('kb');if(old)old.remove();
   const num=v=>{const m=String(v).match(/^[\d.]+/);return m?parseFloat(m[0]):NaN};
-  const COLS=['신라','롯데','신세계','현대','제주 신라','제주 롯데','대행사 기준'];
-  const colOf=l=>/제주/.test(l)?(/신라/.test(l)?'제주 신라':/롯데/.test(l)?'제주 롯데':'대행사 기준'):/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'대행사 기준';
+  const COLS=['신라','롯데','신세계','현대','신라아이파크','제주 신라','제주 롯데','대행사 기준'];
+  const colOf=l=>/아이파크|爱宝客/.test(l)?'신라아이파크':/제주/.test(l)?(/신라/.test(l)?'제주 신라':/롯데/.test(l)?'제주 롯데':'대행사 기준'):/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'대행사 기준';
   const short=v=>String(v).replace(/\s*[（(].*$/,'');
   const mob=[];const body=kb.map(o=>{const cell={};o.items.forEach(x=>{const c=colOf(x.lab);if(!cell[c])cell[c]=x});
     const ns=Object.values(cell).map(x=>num(x.v)).filter(x=>!isNaN(x));const best=ns.length?Math.max(...ns):NaN;
@@ -230,7 +230,7 @@ function renderKB(kb){const box=document.getElementById('payback');if(!box)retur
     mob.push(`<li><div class="kbn">${esc(o.k[0])}</div>${chips||'<span class="kno">이번 달 율표에 없음</span>'}</li>`);
     return `<tr><th class="kn">${esc(o.k[0])}</th>${COLS.map(td).join('')}</tr>`}).join('');
   const d=document.createElement('div');d.id='kb';d.className='ptw';
-  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 페이백 한눈에 보기 (%)</b></div><div class="orig" style="margin:2px 0 6px">이번 달 율표에서 가장 새 값 자동 추출 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고값 · 서울 기준(제주 별도) · '대행사 기준'은 면세점 구분 없는 표</div><ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th>${COLS.map(c=>`<th class="${/신라/.test(c)?'me':''}">${c}</th>`).join('')}</tr>${body}</table></div>`;
+  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 페이백 한눈에 보기 (%)</b></div><div class="orig" style="margin:2px 0 6px">이번 달 율표에서 가장 새 값 자동 추출 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고값 · 서울 기준(제주 별도) · '대행사 기준'은 면세점 구분 없는 표</div><ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th>${COLS.map(c=>`<th class="${/신라/.test(c)&&!/아이파크/.test(c)?'me':''}">${c}</th>`).join('')}</tr>${body}</table></div>`;
   const anchor=box.querySelector('.gapbox')||box.querySelector('.ptw');const h2=box.querySelector('h2');if(anchor)anchor.before(d);else if(h2)h2.after(d);else box.prepend(d)}
 async function renderRising(R){const sec=document.getElementById('rising');if(!sec||!(R.rising||[]).length)return;
   const nk=q=>String(q||'').toLowerCase().replace(/\s+/g,'').replace(/冬季/g,'冬天');
