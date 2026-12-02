@@ -182,10 +182,11 @@ let lastQ='',qTm;document.addEventListener('input',e=>{if(e.target.id!=='q')retu
 document.addEventListener('change',e=>{if(e.target.id==='date')track('date',{sec:'날짜 선택'})});
 // 오늘 율표가 비어 있으면 최근 14일 안의 가장 최근 율표를 자동으로 보여준다
 let DATES=[];
+const sameMonth=(t,R)=>{const m=String(t&&t.src&&t.src[1]||'').match(/^(\d{1,2})[-/.]/);return !!m&&+m[1]===+R.date.slice(5,7)};
 async function withPayback(R){try{const P=R&&R.payback;if(!P||P.groups.some(g=>g.tables.length))return R;
   const t0=Date.parse(R.date);for(const d of DATES){if(d>=R.date)continue;if(t0-Date.parse(d)>14*864e5)break;
     const O=CACHE[d]=CACHE[d]||await loadDay(d);const OP=O.payback;if(!OP||!OP.groups.some(g=>g.tables.length))continue;
-    const C=JSON.parse(JSON.stringify(R));C.payback.groups=OP.groups.map(g=>({region:g.region,tables:g.tables.map(t=>Object.assign({},t,{fresh:'recent'}))}));
+    if(!OP.groups.some(g=>g.tables.some(t=>sameMonth(t,R))))continue;const C=JSON.parse(JSON.stringify(R));C.payback.groups=OP.groups.map(g=>({region:g.region,tables:g.tables.filter(t=>sameMonth(t,R)).map(t=>Object.assign({},t,{fresh:'recent'}))}));
     const sd=(OP.groups.flatMap(g=>g.tables).map(t=>t.src&&t.src[1]).filter(Boolean)[0])||d.slice(5);
     C.payback.summary=[`오늘 새로 올라온 율표 없음 — 가장 최근 표(${sd} 게시) 표시`].concat((OP.summary||[]).filter(x=>!/없음/.test(x)).slice(0,3));return C}}catch(e){}return R}
 // ---- 주요 브랜드 페이백 한눈에 보기 (모든 율표에서 자동 추출, 최근 14일) ----
@@ -195,7 +196,7 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
   const lists=[];if(R.payback)lists.push(R.payback);const t0=Date.parse(R.date);
   for(const d of DATES){if(d>=R.date)continue;if(t0-Date.parse(d)>14*864e5)break;try{const O=CACHE[d]=CACHE[d]||await loadDay(d);if(O.payback)lists.push(O.payback)}catch(e){}}
   const tset=new Set();
-  lists.forEach(P=>P.groups.forEach(g=>g.tables.forEach(t=>{const key=t.name+'|'+(t.src&&t.src[2]);if(tset.has(key)||!/한국/.test(g.region))return;tset.add(key);
+  lists.forEach(P=>P.groups.forEach(g=>g.tables.forEach(t=>{const key=t.name+'|'+(t.src&&t.src[2]);if(tset.has(key)||!/한국/.test(g.region)||!sameMonth(t,R))return;tset.add(key);
     const dt=(t.src&&t.src[1])||'',url=t.src&&t.src[2],reg=REG(t.name);
     t.rows.forEach(r=>{let name=String(r[0]),pairs=[];
       if(t.cols[0]==='지역'){name=String(r[1]);pairs=[[r[0]+' 최고',r[2]]]}
@@ -217,7 +218,7 @@ function renderKB(kb){const box=document.getElementById('payback');if(!box)retur
       return `<td class="kx${c==='신라'||c==='제주 신라'?' me':''}${n===best?' kt':''}"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lab+' · '+x.nm+(x.sub?' ('+x.sub+')':'')+' · '+x.dt+' 게시')}"><b>${esc(short(x.v))}</b><small>${esc(x.dt.replace('-','/'))}${c==='대행사 기준'?' '+esc(x.lab.replace(/\s*최고$/,'')):''}</small></a></td>`};
     return `<tr><th class="kn">${esc(o.k[0])}</th>${COLS.map(td).join('')}</tr>`}).join('');
   const d=document.createElement('div');d.id='kb';d.className='ptw';
-  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 페이백 한눈에 보기 (%)</b></div><div class="orig" style="margin:2px 0 6px">최근 2주 율표에서 가장 새 값 자동 추출 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고값 · 서울 기준(제주 별도) · '대행사 기준'은 면세점 구분 없는 표</div><div class="tw"><table class="kbt"><tr><th></th>${COLS.map(c=>`<th class="${/신라/.test(c)?'me':''}">${c}</th>`).join('')}</tr>${body}</table></div>`;
+  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 페이백 한눈에 보기 (%)</b></div><div class="orig" style="margin:2px 0 6px">이번 달 율표에서 가장 새 값 자동 추출 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고값 · 서울 기준(제주 별도) · '대행사 기준'은 면세점 구분 없는 표</div><div class="tw"><table class="kbt"><tr><th></th>${COLS.map(c=>`<th class="${/신라/.test(c)?'me':''}">${c}</th>`).join('')}</tr>${body}</table></div>`;
   const anchor=box.querySelector('.gapbox')||box.querySelector('.ptw');const h2=box.querySelector('h2');if(anchor)anchor.before(d);else if(h2)h2.after(d);else box.prepend(d)}
 async function show(R){render(R);try{renderKB(await buildKB(R))}catch(e){}}
 (async()=>{
