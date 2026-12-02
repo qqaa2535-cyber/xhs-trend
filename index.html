@@ -80,6 +80,10 @@ h2 .orig{display:block;font-weight:400;margin-top:3px;font-size:12px;line-height
 .psum{margin:4px 0 8px}.psum li{margin:6px 0}
 .dl li{line-height:1.5}
 @media(max-width:640px){.pt.cmp td{font-size:13px;letter-spacing:-.2px;padding:3px 1px}.pt.cmp td:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.pt.cmp td:first-child .gp{display:inline-block;margin:0}.pt.cmp td .vn{font-size:10px}.ptw .hd{font-size:14px}.pt:not(.cmp) td,.pt:not(.cmp) th{padding:7px 4px}}
+.kbt{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}.kbt th,.kbt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;white-space:nowrap}
+.kbt tr:first-child th{font-size:11px;color:#666;font-weight:500}.kbt th.kn{text-align:left;font-size:12px;position:sticky;left:0;background:#fff;z-index:1}
+.kx a{text-decoration:none;color:#111;display:block}.kx b{font-size:15px}.kx small{display:block;font-size:10px;color:#999}.kx.me,.kbt th.me{background:#fff5f5}.kx.kt{background:#ffe9c7}.kx.kt b{color:#c62828}
+#kb{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -184,14 +188,46 @@ async function withPayback(R){try{const P=R&&R.payback;if(!P||P.groups.some(g=>g
     const C=JSON.parse(JSON.stringify(R));C.payback.groups=OP.groups.map(g=>({region:g.region,tables:g.tables.map(t=>Object.assign({},t,{fresh:'recent'}))}));
     const sd=(OP.groups.flatMap(g=>g.tables).map(t=>t.src&&t.src[1]).filter(Boolean)[0])||d.slice(5);
     C.payback.summary=[`오늘 새로 올라온 율표 없음 — 가장 최근 표(${sd} 게시) 표시`].concat((OP.summary||[]).filter(x=>!/없음/.test(x)).slice(0,3));return C}}catch(e){}return R}
+// ---- 주요 브랜드 페이백 한눈에 보기 (모든 율표에서 자동 추출, 최근 14일) ----
+const KEYB=[['불가리 BVLGARI',/불가리|bvlgari|宝格丽/i,/향수|뷰티|perfume/i],['티파니 TIFFANY',/티파니|tiffany|蒂芙尼/i],['키린 QEELIN',/키린|기린|qeelin|麒麟/i],['오메가 OMEGA',/오메가|omega|欧米茄/i],['론진 LONGINES',/론진|longines|浪琴/i],['티쏘 TISSOT',/티쏘|tissot|天梭/i],['쇼파드 CHOPARD',/쇼파드|chopard|肖邦/i],['디올 코스메틱',/디올\s*(뷰티|코스|화장품)|dior\s*(beauty|cos)/i],['샤넬 코스메틱',/샤넬\s*(뷰티|코스|화장품)|chanel\s*(beauty|cos)/i]];
+const REG=n=>(String(n).match(/서울|제주|부산|인천공항|공항|일본/)||[''])[0];
+async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));try{
+  const lists=[];if(R.payback)lists.push(R.payback);const t0=Date.parse(R.date);
+  for(const d of DATES){if(d>=R.date)continue;if(t0-Date.parse(d)>14*864e5)break;try{const O=CACHE[d]=CACHE[d]||await loadDay(d);if(O.payback)lists.push(O.payback)}catch(e){}}
+  const tset=new Set();
+  lists.forEach(P=>P.groups.forEach(g=>g.tables.forEach(t=>{const key=t.name+'|'+(t.src&&t.src[2]);if(tset.has(key)||!/한국/.test(g.region))return;tset.add(key);
+    const dt=(t.src&&t.src[1])||'',url=t.src&&t.src[2],reg=REG(t.name);
+    t.rows.forEach(r=>{let name=String(r[0]),pairs=[];
+      if(t.cols[0]==='지역'){name=String(r[1]);pairs=[[r[0]+' 최고',r[2]]]}
+      else if(t.cols.length>=3){for(let i=1;i<t.cols.length;i++){if(/할인|층|매장|조건|가격|비고/.test(t.cols[i]))continue;pairs.push([(reg||'서울')+' '+t.cols[i],r[i]])}}
+      else if(/페이백|返点|요율/.test(t.cols[1]||''))pairs=[[(reg||'')+(/TOP|최고/.test(t.name)?' 최고':''),r[1]]];
+      out.forEach(o=>{if(!o.k[1].test(name)||(o.k[2]&&o.k[2].test(name)))return;
+        const sub=(String(name).match(/[（(]([^()（）]+)[)）]/)||[])[1]||'';const nm=String(name).replace(/\s*[（(][^()（）]*[)）]\s*/g,' ').trim();
+        pairs.forEach(([lab,v])=>{v=String(v??'').trim();if(!v||v==='-')return;const id=nm+'|'+lab;if(o.seen.has(id))return;o.seen.add(id);
+          o.items.push({lab:lab.trim(),v,dt,url,nm,sub,me:/신라/.test(lab)})})})})})));
+}catch(e){}return out}
+function renderKB(kb){const box=document.getElementById('payback');if(!box)return;const old=document.getElementById('kb');if(old)old.remove();
+  const num=v=>{const m=String(v).match(/^[\d.]+/);return m?parseFloat(m[0]):NaN};
+  const COLS=['신라','롯데','신세계','현대','제주 신라','제주 롯데','대행사 기준'];
+  const colOf=l=>/제주/.test(l)?(/신라/.test(l)?'제주 신라':/롯데/.test(l)?'제주 롯데':'대행사 기준'):/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'대행사 기준';
+  const short=v=>String(v).replace(/\s*[（(].*$/,'');
+  const body=kb.map(o=>{const cell={};o.items.forEach(x=>{const c=colOf(x.lab);if(!cell[c])cell[c]=x});
+    const ns=Object.values(cell).map(x=>num(x.v)).filter(x=>!isNaN(x));const best=ns.length?Math.max(...ns):NaN;
+    const td=c=>{const x=cell[c];if(!x)return `<td class="kx${c==='신라'?' me':''}">·</td>`;const n=num(x.v);
+      return `<td class="kx${c==='신라'||c==='제주 신라'?' me':''}${n===best?' kt':''}"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lab+' · '+x.nm+(x.sub?' ('+x.sub+')':'')+' · '+x.dt+' 게시')}"><b>${esc(short(x.v))}</b><small>${esc(x.dt.replace('-','/'))}${c==='대행사 기준'?' '+esc(x.lab.replace(/\s*최고$/,'')):''}</small></a></td>`};
+    return `<tr><th class="kn">${esc(o.k[0])}</th>${COLS.map(td).join('')}</tr>`}).join('');
+  const d=document.createElement('div');d.id='kb';d.className='ptw';
+  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 페이백 한눈에 보기 (%)</b></div><div class="orig" style="margin:2px 0 6px">최근 2주 율표에서 가장 새 값 자동 추출 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고값 · 서울 기준(제주 별도) · '대행사 기준'은 면세점 구분 없는 표</div><div class="tw"><table class="kbt"><tr><th></th>${COLS.map(c=>`<th class="${/신라/.test(c)?'me':''}">${c}</th>`).join('')}</tr>${body}</table></div>`;
+  const anchor=box.querySelector('.gapbox')||box.querySelector('.ptw');const h2=box.querySelector('h2');if(anchor)anchor.before(d);else if(h2)h2.after(d);else box.prepend(d)}
+async function show(R){render(R);try{renderKB(await buildKB(R))}catch(e){}}
 (async()=>{
   try{
     const idx=await loadIndex();DATES=idx.dates;const sel=document.getElementById('date');
     sel.innerHTML=idx.dates.map(d=>`<option>${d}</option>`).join('');
     const want=(location.hash.match(/^#d-(\d{4}-\d{2}-\d{2})$/)||[])[1];
     const d=idx.dates.includes(want)?want:idx.dates[0];sel.value=d;
-    render(await withPayback(CACHE[d]=await loadDay(d)));track('visit',{vt:VTYPE});buildIdx(idx.dates);let tm;document.getElementById('q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>doSearch(e.target.value),200)};
-    sel.onchange=async()=>{render(await withPayback(CACHE[sel.value]=CACHE[sel.value]||await loadDay(sel.value)));history.replaceState(null,'','#d-'+sel.value)};
+    await show(await withPayback(CACHE[d]=await loadDay(d)));track('visit',{vt:VTYPE});buildIdx(idx.dates);let tm;document.getElementById('q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>doSearch(e.target.value),200)};
+    sel.onchange=async()=>{await show(await withPayback(CACHE[sel.value]=CACHE[sel.value]||await loadDay(sel.value)));history.replaceState(null,'','#d-'+sel.value)};
   }catch(e){document.getElementById('app').innerHTML='<div class="empty">리포트를 불러오지 못했습니다.</div>'}
 })();
 </script>
