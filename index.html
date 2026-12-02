@@ -174,7 +174,7 @@ function render(R){
   ['summary','dutyfree','hot','products','korea','sections','rising'].forEach((id,i)=>{const e=$(id);if(!e)return;app.appendChild(e);const h2=e.querySelector('h2');if(h2)h2.innerHTML='①②③④⑤⑥⑦⑧⑨'[i]+' '+h2.innerHTML.replace(/^[①-⑨]\s*/,'')});
 }
 // ---- 이용 통계 (구글 시트로 전송; IP·기기ID·이름은 보내지 않음) ----
-const STATS_URL='';
+const STATS_URL='https://script.google.com/macros/s/AKfycbxg_RTBYV63_Q-dNX6KzG95saDiBK0x7B-Pqw_GvVBZ0r5wG3vHLsSg92E2hDRBxum4/exec';
 const UA=/Mobi/i.test(navigator.userAgent)?'mobile':'pc';
 const curDay=()=>{const e=document.getElementById('date');return e?e.value:''};
 function track(type,extra){if(!STATS_URL)return;try{const body=JSON.stringify(Object.assign({type,ua:UA,rd:curDay()},extra||{}));
