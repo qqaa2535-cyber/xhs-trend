@@ -3,7 +3,7 @@
  "summary": [
   "저비용 홈트·연말 서울·코디 투표형 글이 좋아요 상위권",
   "명품 립은 샤넬·YSL 색상번호 비교, K뷰티는 올영 마스크 입소문",
-  "한국 여행은 성탄 분위기·빵·고급 식사, 신라는 앱·제주 매장 화제"
+  "한국 여행은 올영 연말 세일·잠실 성탄마켓·이마 시술 후기, 신라는 앱·제주 매장 화제"
  ],
  "hot": [
   {
@@ -159,6 +159,16 @@
     "name": "Olive Young(올리브영)",
     "why": "드럭스토어 블프 쇼핑 공략 채널로 언급",
     "url": "https://www.rednote.com/explore/6b0fe98f000000002003e3b3?xsec_token=ABLN3n6RFXNp9ABbIibwKVdTQLfFyMUXzF-wMcmBxKsXg="
+   },
+   {
+    "name": "COSRX",
+    "why": "이마 시술 후기 댓글서 세라마이드 장벽 크림 언급",
+    "url": "https://www.rednote.com/explore/6b13eb670000000009015b15?xsec_token=ABVtnqIEQWB6bZ_K6lSCTx6Q5tbVLg-PQxVrzdNnLifm4="
+   },
+   {
+    "name": "DAISO(다이소)",
+    "why": "중국보다 싼 다이소템·평균 30위안 색조 리뷰",
+    "url": "https://www.rednote.com/explore/6b1657710000000009017915?xsec_token=ABvvsixPqi4MzsSFqiY_uRx0Ku4fqtdfLT0lR3k-rOUnM="
    }
   ],
   "C뷰티": [
@@ -214,6 +224,11 @@
     "name": "Sam's Club(山姆)",
     "why": "집에 들이고 싶은 샘스클럽 템 1.4만",
     "url": "https://www.rednote.com/explore/6b0f95f20000000009022909?xsec_token=ABLN3n6RFXNp9ABbIibwKVdYi25b9PSqS44RtZns2LuG0="
+   },
+   {
+    "name": "롯데백화점 잠실",
+    "why": "잔디광장 성탄마켓, 여권 지참 시 패스트패스",
+    "url": "https://www.rednote.com/explore/6b168bbb000000000f028341?xsec_token=ABvvsixPqi4MzsSFqiY_uRx5igaJNN5Gh06Oc9ubdBa-w="
    }
   ]
  },
@@ -634,62 +649,231 @@
  ],
  "korea": [
   {
-   "region": "🍽 맛집·먹방",
+   "region": "🛒 뷰티·올리브영",
    "places": [
     "서울",
-    "제주"
+    "성수"
    ],
-   "trend": "빵 투어·제주 가성비 맛집 공략",
+   "trend": "올영 연말 세일 구매 결산·다이소 가성비템 비교 인기",
    "posts": [
     [
-     "빵순이 행복해서 기절할 듯",
-     "4.9만",
-     "https://www.rednote.com/explore/6b1126da000000002501d911?xsec_token=ABSAQsLwkpBMhssUidGY8vGTW5gdJfrUlnMYG6XdX039s="
+     "연말 한국에서 산 것들 + 쇼핑 공략",
+     "1393",
+     "https://www.rednote.com/explore/6b1012b30000000028039857?xsec_token=ABYhVYv6ustKtk25AmB5rtF5l-HcMQGHyGsxlJt0QV8aE="
     ],
     [
-     "제주 가성비 맛집 15곳",
-     "3187",
-     "https://www.rednote.com/explore/6b161bda000000000901bc1f?xsec_token=ABvvsixPqi4MzsSFqiY_uRx4xB38LD-09EbYMPob4cStM="
+     "한국 여성 추천 올영 어워즈·재구매템",
+     "1294",
+     "https://www.rednote.com/explore/6b1658d10000000009018720?xsec_token=ABvvsixPqi4MzsSFqiY_uRxzEU0f4t2jTQHC7iYBOPLwc="
+    ],
+    [
+     "다이소 평균 30위안 색조 리뷰",
+     "962",
+     "https://www.rednote.com/explore/6b1283fd000000001b02b3e7?xsec_token=ABKOrd8Jwcx_iuL77o9hOrIYwUn2hZ1jbtkXDNwKJBLgA="
+    ],
+    [
+     "한국 다이소가 중국보다 싼 것들",
+     "796",
+     "https://www.rednote.com/explore/6b1657710000000009017915?xsec_token=ABvvsixPqi4MzsSFqiY_uRx0Ku4fqtdfLT0lR3k-rOUnM="
     ]
    ],
    "searches": [
     [
-     "济州岛美食",
-     "제주 맛집"
+     "oliveyoung年末促销活动",
+     "올리브영 연말 세일"
     ],
     [
-     "韩国自由行",
-     "한국 자유여행"
+     "oliveyoung必买红榜",
+     "올영 필수템 추천 리스트"
+    ],
+    [
+     "韩国大创必买榜",
+     "다이소 필수템 순위"
+    ],
+    [
+     "韩国药局必买清单",
+     "한국 약국 필수템 리스트"
     ]
    ]
   },
   {
-   "region": "🎄 시즌·풍경",
+   "region": "📍 핫플·팝업",
    "places": [
     "서울",
-    "부산"
+    "잠실",
+    "성수",
+    "여의도"
    ],
-   "trend": "연말 서울 겨울 코디·부산 햇살 풍경",
+   "trend": "잠실 롯데 성탄마켓(~2027.1.3)·서울 팝업 순례 인기",
    "posts": [
     [
-     "한 매장에서 한국 여자 겨울 코디 4종",
-     "3580",
-     "https://www.rednote.com/explore/6b1006a6000000002803cfa4?xsec_token=ABYhVYv6ustKtk25AmB5rtF9sIyg_kq3aWoqJMWUxDj0Q="
+     "퇴근 후 서울에서 크리스마스 보내기",
+     "2955",
+     "https://www.rednote.com/explore/6b168bbb000000000f028341?xsec_token=ABvvsixPqi4MzsSFqiY_uRx5igaJNN5Gh06Oc9ubdBa-w="
     ],
     [
-     "busan sunshine",
-     "1135",
-     "https://www.rednote.com/explore/6b0febf600000000200345b8?xsec_token=ABLN3n6RFXNp9ABbIibwKVdfVISK9Vk_jI_4mE08fIOIo="
+     "오늘의 서울 팝업스토어",
+     "696",
+     "https://www.rednote.com/explore/6b1264dd000000002501dd61?xsec_token=ABKOrd8Jwcx_iuL77o9hOrIdiS6aNUREGWk8diNsg92wk="
+    ],
+    [
+     "서울 팝업 | 기묘한 이야기 10주년",
+     "421",
+     "https://www.rednote.com/explore/6b1294e5000000001202a416?xsec_token=ABKOrd8Jwcx_iuL77o9hOrITceHtNYqpRZjyjiuxDFr7M="
+    ],
+    [
+     "성수 12월 첫 주 팝업 모음",
+     "105",
+     "https://www.rednote.com/explore/6b1266ff000000000b007590?xsec_token=ABKOrd8Jwcx_iuL77o9hOrIeonrPMm6Dr_HrukaShN95g="
     ]
    ],
    "searches": [
     [
-     "首尔圣诞节氛围",
-     "서울 크리스마스 분위기"
+     "首尔现代百货圣诞村集市",
+     "더현대 크리스마스 빌리지"
     ],
     [
-     "釜山适合几月去",
-     "부산 몇 월이 좋나"
+     "首尔光化门圣诞市集攻略",
+     "광화문 크리스마스 마켓 공략"
+    ],
+    [
+     "首尔近期快闪",
+     "서울 최근 팝업"
+    ],
+    [
+     "圣水洞必逛品牌",
+     "성수 필수 방문 브랜드"
+    ]
+   ]
+  },
+  {
+   "region": "💉 시술·체험",
+   "places": [
+    "서울",
+    "강남",
+    "청담"
+   ],
+   "trend": "이마 시술 후기·피부과 순위·퍼스널컬러 체험 관심",
+   "posts": [
+    [
+     "한국에서 이마 시술 후 아무도 말 안 해준 것",
+     "1.9만",
+     "https://www.rednote.com/explore/6b13eb670000000009015b15?xsec_token=ABVtnqIEQWB6bZ_K6lSCTx6Q5tbVLg-PQxVrzdNnLifm4="
+    ],
+    [
+     "한국풍 돌(doll) 느낌 메이크업 튜토리얼",
+     "5021",
+     "https://www.rednote.com/explore/6b1537250000000004019a5d?xsec_token=AB2csQ3clzN0dxjC5TVJFzO7eAwgjv2nR3Fc1tXYZ3Qic="
+    ],
+    [
+     "한국 피부과 의사가 말한 바셀린 활용법",
+     "879",
+     "https://www.rednote.com/explore/6b16a3df000000002501e11b?xsec_token=ABvvsixPqi4MzsSFqiY_uRxzqcw0n24UmebiU34sRCbNw="
+    ],
+    [
+     "220분 1500위안 서울 퍼스널컬러 후기",
+     "70",
+     "https://www.rednote.com/explore/6b13e4c30000000015027be2?xsec_token=ABVtnqIEQWB6bZ_K6lSCTx6c0bBBQ2CtSuqHODGSBz9Wo="
+    ]
+   ],
+   "searches": [
+    [
+     "韩国医美医院排名前十",
+     "한국 피부·성형 병원 TOP10"
+    ],
+    [
+     "首尔皮肤科推荐",
+     "서울 피부과 추천"
+    ],
+    [
+     "首尔色彩测试哪家好",
+     "서울 퍼스널컬러 어디가 좋나"
+    ],
+    [
+     "韩式千金妆",
+     "한국식 아가씨 메이크업"
+    ]
+   ]
+  },
+  {
+   "region": "☕ 미식·카페",
+   "places": [
+    "서울"
+   ],
+   "trend": "한식 맛집 5선·로맨틱 디너·연예인 추천 카페 인기",
+   "posts": [
+    [
+     "서울에서 꼭 먹어야 할 한식 5곳",
+     "1546",
+     "https://www.rednote.com/explore/6b0ff010000000002c034177?xsec_token=ABLN3n6RFXNp9ABbIibwKVdbEETXIzLI8o5XJz8UE2F3U="
+    ],
+    [
+     "인아(仁雅)가 인스타에 추천한 카페 Focal Point",
+     "1066",
+     "https://www.rednote.com/explore/6b13f4a2000000000202c2c7?xsec_token=ABVtnqIEQWB6bZ_K6lSCTx6ZmArDtUwls-kcJo8ou-OTk="
+    ],
+    [
+     "서울 로맨틱 나이트, 양식 '예쁜 밥' 모음",
+     "910",
+     "https://www.rednote.com/explore/6b1670b9000000000d032849?xsec_token=ABvvsixPqi4MzsSFqiY_uRx2wa1KzDCCE9EKHKo2YP4zg="
+    ],
+    [
+     "한국 맛있는 커피 20잔(가격 포함)",
+     "272",
+     "https://www.rednote.com/explore/6b1173b4000000001401a832?xsec_token=ABSAQsLwkpBMhssUidGY8vGWkJHIuMtkS4it293CSAzs0="
+    ]
+   ],
+   "searches": [
+    [
+     "首尔咖啡店三巨头",
+     "서울 카페 빅3"
+    ],
+    [
+     "首尔一人食",
+     "서울 혼밥"
+    ],
+    [
+     "首尔弘大漂亮饭",
+     "홍대 예쁜 밥집"
+    ]
+   ]
+  },
+  {
+   "region": "🧾 실용·결제",
+   "places": [
+    "서울",
+    "인천"
+   ],
+   "trend": "전자입국카드 작성법(도착 3일 전 개방·72시간 유효) 공유 증가",
+   "posts": [
+    [
+     "한국 전자입국카드 공식 사이트 5단계 가이드",
+     "68",
+     "https://www.rednote.com/explore/6b14d319000000001100f2bd?xsec_token=ABl_uw7mv385KDmvmXFPhoWNleovvrC_WSFr8kzNQoMhs="
+    ],
+    [
+     "한국 가기 전 전자입국카드 잊지 마세요",
+     "62",
+     "https://www.rednote.com/explore/6b1686290000000014023342?xsec_token=ABvvsixPqi4MzsSFqiY_uRx1JfFAMjpfd-h80S08M6E2w="
+    ],
+    [
+     "연말 세일 올리브영 가면 통제 불능",
+     "94",
+     "https://www.rednote.com/explore/6b101fa8000000002c03984b?xsec_token=ABYhVYv6ustKtk25AmB5rtF2L55I8mf97cwLlrfC6jRYQ="
+    ]
+   ],
+   "searches": [
+    [
+     "韩国购物节2026",
+     "한국 쇼핑 페스티벌 2026"
+    ],
+    [
+     "电子入境卡需要打印吗",
+     "전자입국카드 출력 필요?"
+    ],
+    [
+     "韩国入境电子二维码教程",
+     "한국 입국 QR 가이드"
     ]
    ]
   },
@@ -721,37 +905,6 @@
    ]
   },
   {
-   "region": "🛍 쇼핑",
-   "places": [
-    "서울",
-    "부산"
-   ],
-   "trend": "성수동 쇼핑 동선·위안화 물가 체험",
-   "posts": [
-    [
-     "성수동 되돌아가지 않는 쇼핑 동선",
-     "1.1만",
-     "https://www.rednote.com/explore/6b128e4a0000000013006f84?xsec_token=ABKOrd8Jwcx_iuL77o9hOrIUYrjyrFd8GGeZpo3n73naY="
-    ],
-    [
-     "위안화로 한국 물가 체험한 하루",
-     "4952",
-     "https://www.rednote.com/explore/6b0fee290000000030024fe5?xsec_token=ABLN3n6RFXNp9ABbIibwKVdTuFR9oYVEY2-HglUJ9_WR8="
-    ],
-    [
-     "부산 감성 숍 hillnwave",
-     "1811",
-     "https://www.rednote.com/explore/6b10c859000000001300b010?xsec_token=ABYhVYv6ustKtk25AmB5rtF7WspJ_jKE5yDjGMt-tAmFU="
-    ]
-   ],
-   "searches": [
-    [
-     "首尔旅游攻略",
-     "서울 여행 공략"
-    ]
-   ]
-  },
-  {
    "region": "💰 경비·일정",
    "places": [
     "서울",
@@ -778,6 +931,37 @@
     [
      "济州岛几月份去合适",
      "제주 몇 월이 좋나"
+    ]
+   ]
+  },
+  {
+   "region": "🛍 쇼핑 동선",
+   "places": [
+    "서울",
+    "부산"
+   ],
+   "trend": "성수동 쇼핑 동선·위안화 물가 체험",
+   "posts": [
+    [
+     "성수동 되돌아가지 않는 쇼핑 동선",
+     "1.1만",
+     "https://www.rednote.com/explore/6b128e4a0000000013006f84?xsec_token=ABKOrd8Jwcx_iuL77o9hOrIUYrjyrFd8GGeZpo3n73naY="
+    ],
+    [
+     "위안화로 한국 물가 체험한 하루",
+     "4952",
+     "https://www.rednote.com/explore/6b0fee290000000030024fe5?xsec_token=ABLN3n6RFXNp9ABbIibwKVdTuFR9oYVEY2-HglUJ9_WR8="
+    ],
+    [
+     "부산 감성 숍 hillnwave",
+     "1811",
+     "https://www.rednote.com/explore/6b10c859000000001300b010?xsec_token=ABYhVYv6ustKtk25AmB5rtF7WspJ_jKE5yDjGMt-tAmFU="
+    ]
+   ],
+   "searches": [
+    [
+     "首尔旅游攻略",
+     "서울 여행 공략"
     ]
    ]
   }
@@ -903,14 +1087,14 @@
    ]
   },
   {
-   "q": "去韩国一趟要花多少钱",
-   "ko": "한국 여행 경비",
+   "q": "oliveyoung年末促销活动",
+   "ko": "올리브영 연말 세일",
    "cat": "🇰🇷 한국 여행",
-   "desc": "韩国旅游 연관 검색어 1위. 고가 식사·물가 체험 글이 상위.",
+   "desc": "올영 검색 연관어. 연말 한국 쇼핑 결산·어워즈 재구매템 글이 상위.",
    "post": [
-    "40만 원 재벌 식사, 자본에 당했다",
-    "3만",
-    "https://www.rednote.com/explore/6b114aa7000000001201edf2?xsec_token=ABSAQsLwkpBMhssUidGY8vGbR5C7Y7kf3FU3moAlnwwZc="
+    "연말 한국에서 산 것들 + 쇼핑 공략",
+    "1393",
+    "https://www.rednote.com/explore/6b1012b30000000028039857?xsec_token=ABYhVYv6ustKtk25AmB5rtF5l-HcMQGHyGsxlJt0QV8aE="
    ]
   },
   {
