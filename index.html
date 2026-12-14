@@ -230,9 +230,10 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
   lists.forEach(P=>P.groups.forEach(g=>g.tables.forEach(t=>{const key=t.name+'|'+(t.src&&t.src[2]);if(tset.has(key)||!/한국/.test(g.region)||!sameMonth(t,R))return;tset.add(key);
     const dt=(t.src&&t.src[1])||'',url=t.src&&t.src[2],reg=REG(t.name);
     t.rows.forEach(r=>{let name=String(r[0]),pairs=[];
-      if(t.cols[0]==='지역'){name=String(r[1]);pairs=[[r[0]+' 최고',r[2]]]}
-      else if(t.cols.length>=3){for(let i=1;i<t.cols.length;i++){if(/할인|층|매장|조건|가격|비고/.test(t.cols[i]))continue;pairs.push([(reg||'서울')+' '+t.cols[i],r[i]])}}
-      else if(/페이백|返点|요율/.test(t.cols[1]||''))pairs=[[(reg||'')+(/TOP|최고/.test(t.name)?' 최고':''),r[1]]];
+      if(t.cols[0]==='지역'){name=String(r[1]);pairs=[[r[0]+' 최신',r[2]]]}
+      else if(t.cols.length>=3){for(let i=1;i<t.cols.length;i++){const c=String(t.cols[i]);if(/할인|층|매장|조건|가격|비고/.test(c))continue;
+          if(/^(서울|제주|부산|인천공항|공항)$/.test(c))pairs.push([c+' 최신',r[i]]);else pairs.push([(REG(name)||reg||'서울')+' '+c,r[i]])}}
+      else if(/페이백|返点|요율/.test(t.cols[1]||''))pairs=[[(REG(name)||reg||'서울')+' 최신',r[1]]];
       out.forEach(o=>{if(!o.k[1].test(name)||(o.k[2]&&o.k[2].test(name)))return;
         const sub=(String(name).match(/[（(]([^()（）]+)[)）]/)||[])[1]||'';const nm=String(name).replace(/\s*[（(][^()（）]*[)）]\s*/g,' ').trim();
         pairs.forEach(([lab,v])=>{v=String(v??'').trim();if(!v||v==='-')return;const id=nm+'|'+lab;if(o.seen.has(id))return;o.seen.add(id);
@@ -240,18 +241,18 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
 }catch(e){}return out}
 function renderKB(kb){const box=document.getElementById('payback');if(!box)return;const old=document.getElementById('kb');if(old)old.remove();
   const num=v=>{const m=String(v).match(/^[\d.]+/);return m?parseFloat(m[0]):NaN};
-  const COLS=['신라','롯데','신세계','현대','신라아이파크','제주 신라','제주 롯데','대행사 기준'];
-  const colOf=l=>/아이파크|爱宝客/.test(l)?'신라아이파크':/제주/.test(l)?(/신라/.test(l)?'제주 신라':/롯데/.test(l)?'제주 롯데':'대행사 기준'):/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'대행사 기준';
+  const COLS=['서울 최신','제주 최신','신라','롯데','신세계','현대','신라아이파크','제주 신라','제주 롯데'];
+  const colOf=l=>/부산|공항|일본/.test(l)?'':/최신/.test(l)?(/제주/.test(l)?'제주 최신':'서울 최신'):/아이파크|爱宝客/.test(l)?'신라아이파크':/제주/.test(l)?(/신라/.test(l)?'제주 신라':/롯데/.test(l)?'제주 롯데':'제주 최신'):/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'서울 최신';
   const short=v=>String(v).replace(/\s*[（(].*$/,'');
-  const mob=[];const body=kb.map(o=>{const cell={};o.items.forEach(x=>{const c=colOf(x.lab);if(!cell[c])cell[c]=x});
+  const mob=[];const body=kb.map(o=>{const cell={};o.items.slice().sort((a,b)=>(b.dt>a.dt)-(b.dt<a.dt)||(isNaN(num(a.v))-isNaN(num(b.v)))).forEach(x=>{const c=colOf(x.lab);if(c&&!cell[c])cell[c]=x});
     const ns=Object.values(cell).map(x=>num(x.v)).filter(x=>!isNaN(x));const best=ns.length?Math.max(...ns):NaN;
     const td=c=>{const x=cell[c];if(!x)return `<td class="kx${c==='신라'?' me':''}">·</td>`;const n=num(x.v);
-      return `<td class="kx${c==='신라'||c==='제주 신라'?' me':''}${n===best?' kt':''}"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lab+' · '+x.nm+(x.sub?' ('+x.sub+')':'')+' · '+x.dt+' 게시')}"><b>${esc(short(x.v))}</b><small>${esc(x.dt.replace('-','/'))}${c==='대행사 기준'?' '+esc(x.lab.replace(/\s*최고$/,'')):''}</small></a></td>`};
-    const chips=COLS.filter(c=>cell[c]).map(c=>{const x=cell[c];return `<a class="kc${num(x.v)===best?' kt':''}" href="${esc(x.url)}" target="_blank" rel="noopener"><span>${esc(c==='대행사 기준'?x.lab.replace(/\s*최고$/,''):c)}</span><b>${esc(short(x.v))}</b></a>`}).join('');
+      return `<td class="kx${c==='신라'||c==='제주 신라'?' me':''}${n===best?' kt':''}"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lab+' · '+x.nm+(x.sub?' ('+x.sub+')':'')+' · '+x.dt+' 게시')}"><b>${esc(short(x.v))}</b><small>${esc(x.dt.replace('-','/'))}</small></a></td>`};
+    const chips=COLS.filter(c=>cell[c]).map(c=>{const x=cell[c];return `<a class="kc${num(x.v)===best?' kt':''}" href="${esc(x.url)}" target="_blank" rel="noopener"><span>${esc(c)}</span><b>${esc(short(x.v))}</b></a>`}).join('');
     mob.push(`<li><div class="kbn">${esc(o.k[0])}</div>${chips||'<span class="kno">이번 달 율표에 없음</span>'}</li>`);
     return `<tr><th class="kn">${esc(o.k[0])}</th>${COLS.map(td).join('')}</tr>`}).join('');
   const d=document.createElement('div');d.id='kb';d.className='ptw';
-  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 페이백 한눈에 보기 (%)</b></div><div class="orig" style="margin:2px 0 6px">이번 달 율표에서 가장 새 값 자동 추출 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고값 · 서울 기준(제주 별도) · '대행사 기준'은 면세점 구분 없는 표</div><ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th>${COLS.map(c=>`<th class="${/신라/.test(c)&&!/아이파크/.test(c)?'me':''}">${c}</th>`).join('')}</tr>${body}</table></div>`;
+  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 페이백 한눈에 보기 (%)</b></div><div class="orig" style="margin:2px 0 6px">이번 달 율표에서 칸마다 가장 새 값 자동 추출(숫자 아래 게시일) · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고값 · '최신' 칸=면세점 구분 없이 대행사가 올린 브랜드 율(거의 매일 갱신), 매장 칸=매장별로 나눈 표가 올라온 날 기준</div><ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th>${COLS.map(c=>`<th class="${/신라/.test(c)&&!/아이파크/.test(c)?'me':''}">${c}</th>`).join('')}</tr>${body}</table></div>`;
   const anchor=box.querySelector('.gapbox')||box.querySelector('.ptw');const h2=box.querySelector('h2');if(anchor)anchor.before(d);else if(h2)h2.after(d);else box.prepend(d)}
 async function renderRising(R){const sec=document.getElementById('rising');if(!sec||!(R.rising||[]).length)return;
   const nk=q=>String(q||'').toLowerCase().replace(/\s+/g,'').replace(/冬季/g,'冬天');
