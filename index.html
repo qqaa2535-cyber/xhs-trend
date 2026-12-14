@@ -86,7 +86,7 @@ h2 .orig{display:block;font-weight:400;margin-top:3px;font-size:12px;line-height
 #kb{margin-bottom:14px}
 .rb{font-size:11px;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px;white-space:nowrap;font-weight:600}.rb.new{background:var(--red);color:#fff}.rb.old{background:var(--bg);color:var(--sub);font-weight:500}
 .kbm{display:none;list-style:none;padding:0;margin:4px 0 0}.kbm li{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:8px 0;border-bottom:1px solid var(--line)}.kbm li:last-child{border:0}
-.kbn{width:100%;font-weight:600;font-size:14px}.kc{display:inline-flex;align-items:baseline;gap:4px;background:var(--bg);border-radius:6px;padding:3px 8px;text-decoration:none;color:#111;font-size:12px}.kc span{color:var(--sub)}.kc b{font-size:14px}.kc.kt{background:#ffe9c7}.kc.kt b{color:#c62828}.kno{font-size:12px;color:#aaa}
+.kbn{width:100%;font-weight:600;font-size:14px}.kc{display:inline-flex;align-items:baseline;gap:4px;background:var(--bg);border-radius:6px;padding:3px 8px;text-decoration:none;color:#111;font-size:12px}.kc span{color:var(--sub)}.kc small{color:#aaa;font-size:10px}.kc b{font-size:14px}.kc.kt{background:#ffe9c7}.kc.kt b{color:#c62828}.kno{font-size:12px;color:#aaa}
 .psum li{font-size:14px}
 @media(max-width:640px){.kbm{display:block}.kbw{display:none}}
 .ht{white-space:nowrap}.mcat{display:none}@media(max-width:640px){.dl li{font-size:15px}}.hot .orig{word-break:normal;overflow-wrap:anywhere}body{overflow-wrap:anywhere}
@@ -248,7 +248,7 @@ function renderKB(kb){const box=document.getElementById('payback');if(!box)retur
     const ns=Object.values(cell).map(x=>num(x.v)).filter(x=>!isNaN(x));const best=ns.length?Math.max(...ns):NaN;
     const td=c=>{const x=cell[c];if(!x)return `<td class="kx${c==='신라'?' me':''}">·</td>`;const n=num(x.v);
       return `<td class="kx${c==='신라'||c==='제주 신라'?' me':''}${n===best?' kt':''}"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lab+' · '+x.nm+(x.sub?' ('+x.sub+')':'')+' · '+x.dt+' 게시')}"><b>${esc(short(x.v))}</b><small>${esc(x.dt.replace('-','/'))}</small></a></td>`};
-    const chips=COLS.filter(c=>cell[c]).map(c=>{const x=cell[c];return `<a class="kc${num(x.v)===best?' kt':''}" href="${esc(x.url)}" target="_blank" rel="noopener"><span>${esc(c)}</span><b>${esc(short(x.v))}</b></a>`}).join('');
+    const chips=COLS.filter(c=>cell[c]).map(c=>{const x=cell[c];return `<a class="kc${num(x.v)===best?' kt':''}" href="${esc(x.url)}" target="_blank" rel="noopener"><span>${esc(c)}</span><b>${esc(short(x.v))}</b><small>${esc(x.dt.replace('-','/'))}</small></a>`}).join('');
     mob.push(`<li><div class="kbn">${esc(o.k[0])}</div>${chips||'<span class="kno">이번 달 율표에 없음</span>'}</li>`);
     return `<tr><th class="kn">${esc(o.k[0])}</th>${COLS.map(td).join('')}</tr>`}).join('');
   const d=document.createElement('div');d.id='kb';d.className='ptw';
