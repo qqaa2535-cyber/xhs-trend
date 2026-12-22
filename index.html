@@ -228,7 +228,7 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
   for(const d of DATES){if(d>=R.date)continue;if(t0-Date.parse(d)>14*864e5)break;try{const O=CACHE[d]=CACHE[d]||await loadDay(d);if(O.payback)lists.push(O.payback)}catch(e){}}
   const tset=new Set();
   lists.forEach(P=>P.groups.forEach(g=>g.tables.forEach(t=>{const key=t.name+'|'+(t.src&&t.src[2]);if(tset.has(key)||!/한국/.test(g.region)||!sameMonth(t,R))return;tset.add(key);
-    const dt=(t.src&&t.src[1])||'',url=t.src&&t.src[2],reg=REG(t.name);
+    const pd=(t.src&&t.src[1])||'',bm=String(t.name).match(/(\d{1,2})\/(\d{1,2})\s*(?:표|기준)/),dt=t.basis||(bm?bm[1].padStart(2,'0')+'-'+bm[2].padStart(2,'0'):pd),url=t.src&&t.src[2],reg=REG(t.name);
     t.rows.forEach(r=>{let name=String(r[0]),pairs=[];
       if(t.cols[0]==='지역'){name=String(r[1]);pairs=[[r[0]+' 최신',r[2]]]}
       else if(t.cols.length>=3){for(let i=1;i<t.cols.length;i++){const c=String(t.cols[i]);if(/할인|층|매장|조건|가격|비고/.test(c))continue;
@@ -240,10 +240,10 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
           o.items.push({lab:lab.trim(),v,dt,url,nm,sub,me:/신라/.test(lab),tid:key})})})})})));
 }catch(e){}return out}
 function renderKB(kb){const box=document.getElementById('payback');if(!box)return;const old=document.getElementById('kb');if(old)old.remove();
-  const num=v=>{const m=String(v).match(/^[\d.]+/);return m?parseFloat(m[0]):NaN};
+  const num=v=>{const m=short(v).match(/^[\d.]+/);return m?parseFloat(m[0]):NaN};
   const SEOUL=['신라','롯데','신세계','현대','신라아이파크'],JEJU=['제주 신라','제주 롯데'];
   const colOf=l=>/부산|공항|일본|최신/.test(l)?'':/아이파크|爱宝客/.test(l)?'신라아이파크':/제주/.test(l)?(/신라/.test(l)?'제주 신라':/롯데/.test(l)?'제주 롯데':''):/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'';
-  const short=v=>String(v).replace(/\s*[（(].*$/,'');const md=d=>String(d||'').replace('-','/');
+  const short=v=>String(v).replace(/\s*[（(].*$/,'').replace(/^[^\d]+(?=[\d.]+$)/,'');const md=d=>String(d||'').replace('-','/');
   // 한 브랜드·지역은 '한 표(같은 날짜)'의 값만 쓴다: 그 지역 매장 열이 있는 가장 최근 표 1개
   const pick=(items,cols)=>{const its=items.map(x=>({...x,c:colOf(x.lab)})).filter(x=>cols.includes(x.c));if(!its.length)return null;
     const by={};its.forEach(x=>{(by[x.tid]=by[x.tid]||{dt:x.dt,url:x.url,cell:{}});if(!by[x.tid].cell[x.c])by[x.tid].cell[x.c]=x});
@@ -252,14 +252,14 @@ function renderKB(kb){const box=document.getElementById('payback');if(!box)retur
   kb.forEach(o=>{const S=pick(o.items,SEOUL),J=pick(o.items,JEJU);
     const allv=[S,J].filter(Boolean).flatMap(t=>Object.values(t.cell).map(x=>num(x.v))).filter(x=>!isNaN(x));const best=allv.length?Math.max(...allv):NaN;
     const td=(t,c)=>{const x=t&&t.cell[c];if(!x)return `<td class="kx${/신라$/.test(c)?' me':''}">·</td>`;const n=num(x.v);
-      return `<td class="kx${/신라$/.test(c)?' me':''}${n===best?' kt':''}"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.nm+(x.sub?' ('+x.sub+')':'')+' · '+x.dt+' 게시')}"><b>${esc(short(x.v))}</b></a></td>`};
+      return `<td class="kx${/신라$/.test(c)?' me':''}${n===best?' kt':''}"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.nm+(x.sub?' ('+x.sub+')':'')+' · '+x.dt+' 기준')}"><b>${esc(short(x.v))}</b></a></td>`};
     const dcell=t=>t?`<td class="kd"><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(md(t.dt))}</a></td>`:'<td class="kd">·</td>';
     rows+=`<tr><th class="kn">${esc(o.k[0])}</th>${dcell(S)}${SEOUL.map(c=>td(S,c)).join('')}${dcell(J)}${JEJU.map(c=>td(J,c)).join('')}</tr>`;
     const chip=(t,cols,lab)=>t?`<div class="kg"><span class="kgl">${lab} ${esc(md(t.dt))} 기준</span>${cols.filter(c=>t.cell[c]).map(c=>{const x=t.cell[c];return `<a class="kc${num(x.v)===best?' kt':''}" href="${esc(x.url)}" target="_blank" rel="noopener"><span>${esc(c.replace('제주 ',''))}</span><b>${esc(short(x.v))}</b></a>`}).join('')}</div>`:'';
     const ch=chip(S,SEOUL,'서울')+chip(J,JEJU,'제주');
     mob.push(`<li><div class="kbn">${esc(o.k[0])}</div>${ch||'<span class="kno">이번 달 매장별 율표에 없음</span>'}</li>`)});
   const d=document.createElement('div');d.id='kb';d.className='ptw';
-  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 면세점별 페이백 (%)</b></div><div class="orig" style="margin:2px 0 6px">면세점별로 나눈 이번 달 율표에서 추출 · 한 줄(브랜드·지역)의 값은 모두 같은 날짜의 같은 표에서 가져옴(기준일 칸) · 매장 구분 없는 대행사 목록은 제외 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고 매장</div><ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th><th class="kd">서울 기준일</th>${SEOUL.map(c=>`<th class="${c==='신라'?'me':''}">${c}</th>`).join('')}<th class="kd">제주 기준일</th>${JEJU.map(c=>`<th class="${c==='제주 신라'?'me':''}">${c}</th>`).join('')}</tr>${rows}</table></div>`;
+  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 면세점별 페이백 (%)</b></div><div class="orig" style="margin:2px 0 6px">면세점별로 나눈 이번 달 율표에서 추출 · 한 줄(브랜드·지역)의 값은 모두 같은 날짜의 같은 표에서 가져옴 · 기준일=율표에 적힌 날짜(게시일 아님) · 매장 구분 없는 대행사 목록은 제외 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고 매장</div><ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th><th class="kd">서울 기준일</th>${SEOUL.map(c=>`<th class="${c==='신라'?'me':''}">${c}</th>`).join('')}<th class="kd">제주 기준일</th>${JEJU.map(c=>`<th class="${c==='제주 신라'?'me':''}">${c}</th>`).join('')}</tr>${rows}</table></div>`;
   const anchor=box.querySelector('.gapbox')||box.querySelector('.ptw');const h2=box.querySelector('h2');if(anchor)anchor.before(d);else if(h2)h2.after(d);else box.prepend(d)}
 async function renderRising(R){const sec=document.getElementById('rising');if(!sec||!(R.rising||[]).length)return;
   const nk=q=>String(q||'').toLowerCase().replace(/\s+/g,'').replace(/冬季/g,'冬天');
