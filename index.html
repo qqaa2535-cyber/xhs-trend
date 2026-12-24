@@ -88,6 +88,7 @@ h2 .orig{display:block;font-weight:400;margin-top:3px;font-size:12px;line-height
 .kbm{display:none;list-style:none;padding:0;margin:4px 0 0}.kbm li{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:8px 0;border-bottom:1px solid var(--line)}.kbm li:last-child{border:0}
 .kbn{width:100%;font-weight:600;font-size:14px}.kc{display:inline-flex;align-items:baseline;gap:4px;background:var(--bg);border-radius:6px;padding:3px 8px;text-decoration:none;color:#111;font-size:12px}.kc span{color:var(--sub)}.kc small{color:#aaa;font-size:10px}.kd{color:var(--sub);font-size:12px;white-space:nowrap;background:#fafafa}.kd a{color:var(--sub)}.kg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;width:100%}.kgl{font-size:11px;color:var(--sub);min-width:84px}.kc b{font-size:14px}.kc.kt{background:#ffe9c7}.kc.kt b{color:#c62828}.kno{font-size:12px;color:#aaa}
 .psum li{font-size:14px}
+.kck{background:#f0faf3;border:1px solid #c3e6cf;border-radius:10px;padding:8px 11px;font-size:13px;margin:4px 0 10px;line-height:1.55}.kck.w{background:#fff8eb;border-color:#ffe1a8}.kck.g{background:var(--bg);border-color:var(--line);margin:12px 0 2px}.kck.g .kch{margin:0 0 2px}.kck a{color:var(--sub);font-size:12px;white-space:nowrap}.kch{color:var(--sub);font-size:12px;margin-top:6px}.kcl{list-style:none;padding:0;margin:3px 0 0}.kcl li{display:flex;gap:7px;align-items:baseline;padding:2px 0;font-size:13px}.kcl b{min-width:44px;flex:none}.kcl i{font-style:normal;color:var(--sub);font-size:11.5px;white-space:nowrap;margin-left:auto}
 @media(max-width:640px){.kbm{display:block}.kbw{display:none}}
 .ht{white-space:nowrap}.mcat{display:none}@media(max-width:640px){.dl li{font-size:15px}}.hot .orig{word-break:normal;overflow-wrap:anywhere}body{overflow-wrap:anywhere}
 .kbt th.kn{vertical-align:middle}
@@ -159,7 +160,7 @@ function render(R){
     const tops=[];P.groups.forEach(g=>g.tables.forEach(t=>{if(t.gap)t.rows.forEach(r=>{const G=gapOf(t,r);if(G)tops.push({n:r[0],t:t.name,G})})}));tops.sort((a,b)=>Math.abs(b.G.g)-Math.abs(a.G.g));
     const topHtml=tops.length?`<div class="ptw gapbox"><b>신라 vs 타사 차이 큰 항목 TOP ${Math.min(5,tops.length)}</b><ul class="gl">${tops.slice(0,5).map(x=>`<li><span class="gn">${esc(x.n)}</span><span class="gp ${x.G.g<0?'n':'p'}">${x.G.g>0?'+':''}${x.G.g}p</span><span class="gs">신라 ${esc(x.G.sv)} · ${esc(x.G.who)} ${esc(x.G.v)}</span></li>`).join('')}</ul></div>`:'';
     const fv=c=>{c=String(c??'');const m=c.match(/^(.+?)\s*[（(]([^()（）]+)[)）]$/);const main=(m?m[1]:c).replace(/\s*\/\s*/g,'/');return esc(main)+(m?`<span class="vn">${esc(m[2])}</span>`:'')};
-    const badge=t=>{const d=esc(t.src&&t.src[1]||'');if(t.fresh==='today')return '<span class="fr t">오늘 자료</span>';if(t.fresh==='recent')return `<span class="fr y">${d?d+' 게시 · ':''}오늘·전일 표 없어 가장 최근 표</span>`;if(t.fresh==='yesterday')return `<span class="fr y">${d?d+' ':''}전일 자료 · ${P.stage==='morning'?'오늘 표는 낮 12시 30분 이후 반영':'오늘 올라온 표 없음'}</span>`;return ''};
+    const badge=t=>{const d=esc(t.src&&t.src[1]||'');if(t.fresh==='today')return '<span class="fr t">오늘 자료</span>';if(t.fresh==='recent')return `<span class="fr y">${d?d+' 게시 · ':''}오늘·전일 표 없어 가장 최근 표</span>`;if(t.fresh==='yesterday')return `<span class="fr y">${d?d+' ':''}전일 자료 · ${P.stage==='morning'?'오늘 표는 오후 1시 30분 이후 반영':'오늘 올라온 표 없음'}</span>`;return ''};
     const tbl=t=>{const wide=t.cols.length>=3,sc=t.cols.map((c,i)=>i>0&&t.rows.every(r=>String(r[i]??'').replace(/\s*[（(][^()（）]*[)）]$/,'').length<=10)),jp=t.cols[0]==='매장'&&t.rows.some(r=>/ · /.test(r[0]));let last='';
       const body=t.rows.map(r=>{let pre='';let r0=r[0];if(jp){const k=String(r0).split(' · ');if(k.length>1){if(k[0]!==last){last=k[0];pre=`<tr class="rg"><td colspan="${t.cols.length}">📍 ${esc(k[0])}</td></tr>`}r0=k.slice(1).join(' · ')}}
         let mx=-1;if(t.cmp){const ns=r.slice(1).map(num).filter(x=>!isNaN(x));if(ns.length>=2){mx=Math.max(...ns);if(ns.filter(x=>x===mx).length>1)mx=-1}}
@@ -169,7 +170,7 @@ function render(R){
     const SKIP=/주류|담배|식품|홍삼|인삼|전자|위스키|와인|酒|烟/;const PC=['신라','롯데','신세계','현대','아이파크','대행사'];
     const pcol=l=>/아이파크|爱宝客/.test(l)?'아이파크':/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'대행사';
     const CM={};CATS.forEach(c=>CM[c[0]]=new Map());
-    P.groups.forEach(g=>{if(!/한국/.test(g.region))return;g.tables.forEach(t=>{const reg=(String(t.name).match(/제주|부산|공항/)||[''])[0];const tc=/화장품|코스메틱|뷰티|美妆|彩妆/.test(t.name);
+    P.groups.forEach(g=>{if(!/한국/.test(g.region)||/백화점/.test(g.region))return;g.tables.forEach(t=>{const reg=(String(t.name).match(/제주|부산|공항/)||[''])[0];const tc=/화장품|코스메틱|뷰티|美妆|彩妆/.test(t.name);
       t.rows.forEach(r=>{let name=String(r[0]),rg=reg,pairs=[];
         if(t.cols[0]==='지역'){name=String(r[1]);rg=String(r[0])==='서울'?'':String(r[0]);pairs=[['대행사',r[2]]]}
         else{for(let i=1;i<t.cols.length;i++){if(/할인|층|매장|조건|가격|비고/.test(t.cols[i]))continue;pairs.push([pcol(t.cols[i]),r[i]])}}
@@ -183,7 +184,7 @@ function render(R){
       const head=`<tr><th>브랜드</th>${cols.map(c=>`<th class="${c==='신라'?'me':''}">${c}</th>`).join('')}</tr>`;const more=rows.slice(10);
       return `<div class="ptw pcat"><div class="hd"><b>${cn}</b><span class="gs">${rows.length}개 브랜드 · 빨간 글씨=그 브랜드 최고값 · 숫자 누르면 원문</span></div><div class="tw"><table class="pt pc">${head}${rows.slice(0,10).map(tr).join('')}</table></div>${more.length?`<details class="pmore"><summary>더보기 (${more.length}개)</summary><div class="tw"><table class="pt pc">${head}${more.map(tr).join('')}</table></div></details>`:''}</div>`}).join('');
     const nT=P.groups.reduce((a,g)=>a+g.tables.length,0);
-    h.push(`<section id="payback"><h2>⑧ 💰 페이백율 비교 ${P.updated?`<span class="upd">${esc(P.updated)} 갱신</span>`:''}<span class="orig">샤오홍슈 율표 이미지·게시글에서 추출 · 오늘 표는 매일 낮 12시 30분 이후 반영</span></h2>${P.stage==='morning'?'<div class="pend">⏳ 지금은 전일 율표입니다. 오늘 올라온 율표는 낮 12시 30분 이후 자동으로 바뀝니다.</div>':''}${P.summary?`<ul class="psum">${P.summary.map(x=>`<li>${esc(String(x).replace(/(오전 |낮 )?1[12]시( 이후)/g,'낮 12시 30분$2'))}</li>`).join('')}</ul>`:''}${P.note?`<div class="note">${esc(P.note)}</div>`:''}${topHtml}${catHtml}${nT?`<details class="raw"><summary>📄 원본 율표 전체 보기 (${nT}개)</summary>${P.groups.filter(g=>g.tables.length).map(g=>`<div class="pgrp"><h3>${esc(g.region)}</h3>${g.tables.map(tbl).join('')}</div>`).join('')}</details>`:'<div class="pend" style="background:var(--bg);border-color:var(--line);color:var(--sub)">오늘·전일 올라온 율표 없음</div>'}</section>`);}
+    h.push(`<section id="payback"><h2>⑧ 💰 페이백율 비교 ${P.updated?`<span class="upd">${esc(P.updated)} 갱신</span>`:''}<span class="orig">샤오홍슈 율표 이미지·게시글에서 추출 · 오늘 표는 평일 오후 1시 30분~2시 30분 반영</span></h2>${P.stage==='morning'?'<div class="pend">⏳ 지금은 전일 율표입니다. 오늘 율표는 평일 오후 1시 30분~2시 30분에 자동으로 바뀝니다.</div>':''}${P.summary?`<ul class="psum">${P.summary.map(x=>`<li>${esc(String(x).replace(/(오전 |낮 )?1[12]시( 이후)/g,'오후 1시 30분$2'))}</li>`).join('')}</ul>`:''}${P.note?`<div class="note">${esc(P.note)}</div>`:''}${topHtml}${catHtml}${nT?`<details class="raw"><summary>📄 원본 율표 전체 보기 (${nT}개)</summary>${P.groups.filter(g=>g.tables.length).map(g=>`<div class="pgrp"><h3>${esc(g.region)}</h3>${g.tables.map(tbl).join('')}</div>`).join('')}</details>`:'<div class="pend" style="background:var(--bg);border-color:var(--line);color:var(--sub)">오늘·전일 올라온 율표 없음</div>'}</section>`);}
   const rit=r=>{const o=Array.isArray(r)?{q:r[0],ko:r[1],cat:r[2],desc:r[3]}:(typeof r==='string'?{q:r}:r);return `<li><div class="q">${esc(o.q)}${o.ko?`<span class="ko">${esc(o.ko)}</span>`:''}${o.cat?` <span class="tag">${esc(o.cat)}</span>`:''}</div>${o.desc?`<div class="d">${esc(o.desc)}</div>`:''}${o.post?`<div class="p">▸ ${plink(o.post)}</div>`:''}<div class="p">🔍 ${link('샤오홍슈에서 이 검색어 보기','https://www.rednote.com/search_result?keyword='+encodeURIComponent(o.q))}</div></li>`};
   h.push(`<section id="rising"><h2>⑨ 새로 뜨는 검색어 <span class="orig">(키워드별 무슨 내용인지)</span></h2><ul class="rl">${(R.rising||[]).map(rit).join('')}</ul>${R.notes?`<div class="note" style="margin-top:12px">${esc(R.notes)}</div>`:''}</section>`);
   document.getElementById('app').innerHTML=h.join('');
@@ -227,7 +228,7 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
   const lists=[];if(R.payback)lists.push(R.payback);const t0=Date.parse(R.date);
   for(const d of DATES){if(d>=R.date)continue;if(t0-Date.parse(d)>14*864e5)break;try{const O=CACHE[d]=CACHE[d]||await loadDay(d);if(O.payback)lists.push(O.payback)}catch(e){}}
   const tset=new Set();
-  lists.forEach(P=>P.groups.forEach(g=>g.tables.forEach(t=>{const key=t.name+'|'+(t.src&&t.src[2]);if(tset.has(key)||!/한국/.test(g.region)||!sameMonth(t,R))return;tset.add(key);
+  lists.forEach(P=>P.groups.forEach(g=>g.tables.forEach(t=>{const key=t.name+'|'+(t.src&&t.src[2]);if(tset.has(key)||!/한국/.test(g.region)||/백화점/.test(g.region)||!sameMonth(t,R))return;tset.add(key);
     const pd=(t.src&&t.src[1])||'',bm=String(t.name).match(/(\d{1,2})\/(\d{1,2})\s*(?:표|기준)/),dt=t.basis||(bm?bm[1].padStart(2,'0')+'-'+bm[2].padStart(2,'0'):pd),url=t.src&&t.src[2],reg=REG(t.name);
     t.rows.forEach(r=>{let name=String(r[0]),pairs=[];
       if(t.cols[0]==='지역'){name=String(r[1]);pairs=[[r[0]+' 최신',r[2]]]}
@@ -239,7 +240,12 @@ async function buildKB(R){const out=KEYB.map(k=>({k,items:[],seen:new Set()}));t
         pairs.forEach(([lab,v])=>{v=String(v??'').trim();if(!v||v==='-')return;const id=key+'|'+nm+'|'+lab;if(o.seen.has(id))return;o.seen.add(id);
           o.items.push({lab:lab.trim(),v,dt,url,nm,sub,me:/신라/.test(lab),tid:key})})})})})));
 }catch(e){}return out}
-function renderKB(kb){const box=document.getElementById('payback');if(!box)return;const old=document.getElementById('kb');if(old)old.remove();
+// 기준표 이후 변동 공지 확인 결과 (payback.check, 없으면 최근 4일 안의 마지막 확인)
+const lastCheck=R=>{const a=[R.payback&&R.payback.check],t0=Date.parse(R.date);DATES.forEach(d=>{if(d<R.date&&t0-Date.parse(d)<=4*864e5&&CACHE[d]&&CACHE[d].payback)a.push(CACHE[d].payback.check)});return a.find(Boolean)||null};
+const checkHtml=(R,tail)=>{const c=lastCheck(R);if(!c)return '';const md=d=>String(d||'').replace('-','/'),it=x=>`<li><b>${esc(x[0])}</b><span>${esc(x[2])}</span><i>${esc(x[1])}</i></li>`,k=c.key||[],o=c.items||[];
+  if(tail)return o.length?`<div class="kck g"><div class="kch">📢 기준일 이후 다른 브랜드·행사 변동 (${esc(md(c.date))} 확인, <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.by)} 공지</a>)</div><ul class="kcl">${o.map(it).join('')}</ul></div>`:'';
+  return `<div class="kck${k.length?' w':''}">${k.length?'⚠️':'✅'} <b>${esc(md(c.date))} 확인</b> · ${k.length?'기준일 이후 변동 공지 있음(표 숫자에는 아직 반영 안 됨)':'9개 브랜드는 기준일 이후 변동 공지 없음'} <a href="${esc(c.url)}" target="_blank" rel="noopener">대행사 공지(${esc(c.by)})</a>${k.length?`<ul class="kcl">${k.map(it).join('')}</ul>`:''}</div>`};
+function renderKB(kb,R){const box=document.getElementById('payback');if(!box)return;const old=document.getElementById('kb');if(old)old.remove();
   const num=v=>{const m=short(v).match(/^[\d.]+/);return m?parseFloat(m[0]):NaN};
   const SEOUL=['신라','롯데','신세계','현대','신라아이파크'],JEJU=['제주 신라','제주 롯데'];
   const colOf=l=>/부산|공항|일본|최신/.test(l)?'':/아이파크|爱宝客/.test(l)?'신라아이파크':/제주/.test(l)?(/신라/.test(l)?'제주 신라':/롯데/.test(l)?'제주 롯데':''):/신라/.test(l)?'신라':/롯데/.test(l)?'롯데':/신세계/.test(l)?'신세계':/현대/.test(l)?'현대':'';
@@ -259,7 +265,7 @@ function renderKB(kb){const box=document.getElementById('payback');if(!box)retur
     const ch=chip(S,SEOUL,'서울')+chip(J,JEJU,'제주');
     mob.push(`<li><div class="kbn">${esc(o.k[0])}</div>${ch||'<span class="kno">이번 달 매장별 율표에 없음</span>'}</li>`)});
   const d=document.createElement('div');d.id='kb';d.className='ptw';
-  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 면세점별 페이백 (%)</b></div><div class="orig" style="margin:2px 0 6px">면세점별로 나눈 이번 달 율표에서 추출 · 한 줄(브랜드·지역)의 값은 모두 같은 날짜의 같은 표에서 가져옴 · 기준일=율표에 적힌 날짜(게시일 아님) · 매장 구분 없는 대행사 목록은 제외 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고 매장</div><ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th><th class="kd">서울 기준일</th>${SEOUL.map(c=>`<th class="${c==='신라'?'me':''}">${c}</th>`).join('')}<th class="kd">제주 기준일</th>${JEJU.map(c=>`<th class="${c==='제주 신라'?'me':''}">${c}</th>`).join('')}</tr>${rows}</table></div>`;
+  d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 면세점별 페이백 (%)</b></div><div class="orig" style="margin:2px 0 6px">면세점별로 나눈 이번 달 율표에서 추출 · 한 줄(브랜드·지역)의 값은 모두 같은 날짜의 같은 표에서 가져옴 · 기준일=율표에 적힌 날짜(게시일 아님) · 매장 구분 없는 대행사 목록은 제외 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고 매장</div>${R?checkHtml(R):''}<ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th><th class="kd">서울 기준일</th>${SEOUL.map(c=>`<th class="${c==='신라'?'me':''}">${c}</th>`).join('')}<th class="kd">제주 기준일</th>${JEJU.map(c=>`<th class="${c==='제주 신라'?'me':''}">${c}</th>`).join('')}</tr>${rows}</table></div>${R?checkHtml(R,1):''}`;
   const anchor=box.querySelector('.gapbox')||box.querySelector('.ptw');const h2=box.querySelector('h2');if(anchor)anchor.before(d);else if(h2)h2.after(d);else box.prepend(d)}
 async function renderRising(R){const sec=document.getElementById('rising');if(!sec||!(R.rising||[]).length)return;
   const nk=q=>String(q||'').toLowerCase().replace(/\s+/g,'').replace(/冬季/g,'冬天');
@@ -272,7 +278,7 @@ async function renderRising(R){const sec=document.getElementById('rising');if(!s
   ul.insertAdjacentHTML('beforebegin',`<div class="rinfo">지난 7일 리포트(${n}일치)와 비교 · <b>NEW ${fresh.length}개</b> · 계속 검색되는 키워드 ${rep.length}개</div>`);
   if(!fresh.length)ul.outerHTML='<div class="empty" style="padding:14px 0">오늘 처음 등장한 검색어 없음</div>';
   if(rep.length){const dt=document.createElement('details');dt.className='rrep';dt.innerHTML=`<summary>계속 검색되는 키워드 ${rep.length}개 보기</summary><ul class="rl"></ul>`;const u2=dt.querySelector('ul');rep.forEach(x=>u2.appendChild(x.li));const anchor=sec.querySelector('.note');anchor?sec.insertBefore(dt,anchor):sec.appendChild(dt)}}
-async function show(R){render(R);try{await renderRising(R)}catch(e){}try{renderKB(await buildKB(R))}catch(e){}}
+async function show(R){render(R);try{await renderRising(R)}catch(e){}try{renderKB(await buildKB(R),R)}catch(e){}}
 (async()=>{
   try{
     const idx=await loadIndex();DATES=idx.dates;const sel=document.getElementById('date');
