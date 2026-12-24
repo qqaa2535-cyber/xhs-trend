@@ -119,7 +119,8 @@ async function loadIndex(){const r=await fetch('reports/index.json?_='+Date.now(
 async function loadDay(d){const r=await fetch('reports/'+d+'.json?_='+Date.now());return r.json()}
 
 const CACHE={};let IDX=[];
-function flat(R){const o=[],d=R.date,add=(sec,t,u)=>{if(t)o.push({d,sec,t:String(t),u})};
+function flat(R){if(R.old||(R.sections||[]).some(x=>x.old)||(R.korea||[]).some(x=>x.old)){const O=R.old||{};R=Object.assign({},R);Object.keys(O).forEach(k=>R[k]=k==='brands'?{}:[]);['sections','korea'].forEach(k=>R[k]=(R[k]||[]).filter(x=>!x.old))}
+  const o=[],d=R.date,add=(sec,t,u)=>{if(t)o.push({d,sec,t:String(t),u})};
   (R.summary||[]).forEach(x=>add('핵심',x));
   (R.hot||[]).forEach(p=>add('HOT',p.title+' / '+(p.orig||''),p.url));
   (R.products||[]).forEach(p=>{add('인기글',p.title+' '+(p.tags||''),p.url);(p.items||[]).forEach(r=>add('인기글 제품',r[0]+': '+r[1],p.url))});
@@ -136,6 +137,8 @@ function doSearch(q){const box=document.getElementById('sr');q=q.trim();if(!q){b
   const hl=t=>esc(t).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`);
   box.innerHTML=`<b>'${esc(q)}' 검색 결과 ${hits.length}건</b> <span class="orig">(전체 날짜)</span>`+hits.slice(0,80).map(x=>`<div class="it"><span class="tag">${esc(x.d.slice(5))}</span><span class="chip">${esc(x.sec)}</span> ${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${hl(x.t)}</a>`:hl(x.t)}</div>`).join('')}
 function render(R){
+  // old: 오늘 새로 모으지 못해 이전 리포트에서 가져온 칸 (블록은 R.old, 카드는 각 카드의 old)
+  const otag=d=>d?`<span class="stale">${esc(String(d).replace('-','/'))} 자료</span>`:'';
   const chip=q=>Array.isArray(q)?`<span class="chip">${esc(q[0])}${q[1]?`<span class="ko">${esc(q[1])}</span>`:''}</span>`:`<span class="chip">${esc(q)}</span>`;
   const pid=u=>((u||'').match(/\/(?:explore|item)\/([0-9a-f]+)/)||[])[1]||u;
   const hotIds=new Map(R.hot.map((p,i)=>[pid(p.url),i+1]));
@@ -149,8 +152,8 @@ function render(R){
   h.push(`<section id="products"><h2>③ 🏆 인기글 + 언급 제품</h2>${R.products.map((p,i)=>`<div class="prod"><h3>${i+1}. ${link(p.title,p.url)}${hotIds.has(pid(p.url))?`<span class="dup">HOT ${hotIds.get(pid(p.url))}위</span>`:''}</h3><div class="stats">❤️ ${esc(p.stats.likes)} · ⭐ 저장 ${esc(p.stats.saves)} · 💬 ${esc(p.stats.comments)} &nbsp; <span class="orig">${esc(p.tags||'').split(/\s+/).filter(Boolean).map(t=>`<span class="ht">${t}</span>`).join(' ')}</span></div><div class="tw"><table>${p.items.map(r=>`<tr><th style="width:90px;white-space:nowrap">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table></div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}</div>`).join('')}</section>`);
   const bitem=b=>typeof b==='string'?`<li><b>${esc(b)}</b></li>`:`<li><b>${link(b.name,b.url)}</b>${b.why?`<div class="d">${esc(b.why)}</div>`:''}</li>`;
   h.push(`<section id="brands"><h2>④ 📊 오늘 언급된 브랜드 <span class="orig">(브랜드명을 누르면 언급된 게시물로 이동)</span></h2><div class="grid">${Object.entries(R.brands).map(([k,v])=>`<div class="card"><h3>${esc(k)}</h3><ul class="bl">${v.map(bitem).join('')}</ul></div>`).join('')}</div></section>`);
-  h.push(`<section id="sections"><h2>⑤ 분야별 트렌드</h2><div class="grid">${R.sections.map(s=>{let ps=s.posts||[];const fresh=ps.filter(p=>!seen(pid(p[2])));if(fresh.length)ps=fresh;const ch=(s.searches||[]).filter(q=>!rq.has(Array.isArray(q)?q[0]:q));return `<div class="card"><h3>${esc(s.name)}${s.stale?'<span class="stale">최근 1주 외 포함</span>':''}</h3><p>${esc(s.trend)}</p>${ps.map(p=>`<div style="font-size:13px">▸ ${plink(p)}</div>`).join('')}${ch.length?`<div style="margin-top:6px">${ch.map(chip).join('')}</div>`:''}</div>`}).join('')}</div></section>`);
-  h.push(`<section id="korea"><h2>⑥ 🇰🇷 한국 여행 <span class="orig">(이번 주 한국 관련 글을 주제별로 분류)</span></h2><div class="grid">${R.korea.map(k=>`<div class="card"><h3>${esc(k.region)}</h3><p>${esc(k.trend)}</p>${k.places?`<div style="margin-bottom:4px">${k.places.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${(k.posts||[k.post]).filter(Boolean).map(p=>`<div style="font-size:13px">▸ ${plink(p)}</div>`).join('')}<div style="margin-top:6px">${(k.searches||[]).filter(q=>!rq.has(Array.isArray(q)?q[0]:q)).map(chip).join('')}</div></div>`).join('')}</div></section>`);
+  h.push(`<section id="sections"><h2>⑤ 분야별 트렌드</h2><div class="grid">${R.sections.map(s=>{let ps=s.posts||[];const fresh=ps.filter(p=>!seen(pid(p[2])));if(fresh.length)ps=fresh;const ch=(s.searches||[]).filter(q=>!rq.has(Array.isArray(q)?q[0]:q));return `<div class="card"><h3>${esc(s.name)}${s.old?otag(s.old):s.stale?'<span class="stale">최근 1주 외 포함</span>':''}</h3><p>${esc(s.trend)}</p>${ps.map(p=>`<div style="font-size:13px">▸ ${plink(p)}</div>`).join('')}${ch.length?`<div style="margin-top:6px">${ch.map(chip).join('')}</div>`:''}</div>`}).join('')}</div></section>`);
+  h.push(`<section id="korea"><h2>⑥ 🇰🇷 한국 여행 <span class="orig">(이번 주 한국 관련 글을 주제별로 분류)</span></h2><div class="grid">${R.korea.map(k=>`<div class="card"><h3>${esc(k.region)}${otag(k.old)}</h3><p>${esc(k.trend)}</p>${k.places?`<div style="margin-bottom:4px">${k.places.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${(k.posts||[k.post]).filter(Boolean).map(p=>`<div style="font-size:13px">▸ ${plink(p)}</div>`).join('')}<div style="margin-top:6px">${(k.searches||[]).filter(q=>!rq.has(Array.isArray(q)?q[0]:q)).map(chip).join('')}</div></div>`).join('')}</div></section>`);
   h.push(`<section id="dutyfree"><h2>🛍 면세 동향</h2><ul class="dl">${R.dutyfree.map(d=>typeof d==='string'?`<li>${esc(d)}</li>`:`<li>${esc(d.text)}<div style="font-size:13px">▸ ${plink(d.post)}</div></li>`).join('')}</ul></section>`);
   if(R.payback){const P=R.payback;const num=v=>{const m=String(v).match(/^[\d.]+/);return m?parseFloat(m[0]):NaN};
     const SI=t=>t.cols.indexOf('신라');
@@ -194,6 +197,10 @@ function render(R){
   merge('dutyfree','payback','🛍 면세 동향 · 페이백율');
   merge('products','brands','🏆 인기글 · 제품 · 브랜드');
   ['summary','dutyfree','hot','products','korea','sections','rising'].forEach((id,i)=>{const e=$(id);if(!e)return;app.appendChild(e);const h2=e.querySelector('h2');if(h2)h2.innerHTML='①②③④⑤⑥⑦⑧⑨'[i]+' '+h2.innerHTML.replace(/^[①-⑨]\s*/,'')});
+  const OL=R.old||{};Object.keys(OL).forEach(id=>{const e=$(id),h=e&&e.querySelector('h2');if(!h)return;if(id==='dutyfree')h.insertAdjacentHTML('afterend',`<div class="orig" style="margin:0 0 6px">면세 동향 글은 ${otag(OL[id])}</div>`);else h.insertAdjacentHTML('beforeend',' '+otag(OL[id]))});
+  const oc=[...(R.sections||[]),...(R.korea||[])].filter(x=>x.old).length;
+  if(oc||Object.keys(OL).length){const all=[...(R.sections||[]),...(R.korea||[])],d0=String(Object.values(OL)[0]||(all.find(x=>x.old)||{}).old||'').replace('-','/'),none=oc===all.length&&Object.keys(OL).length>=6;
+    app.insertAdjacentHTML('afterbegin',`<div class="pend">⚠️ ${none?`오늘 새벽 자료를 아직 모으지 못해 <b>${esc(d0)} 자료</b>를 보여줍니다.`:`오늘 새벽 자료가 일부만 반영됐습니다. <b>날짜 표시(예: ${esc(d0)} 자료)</b>가 붙은 칸은 이전 내용이고, 나머지는 오늘 모은 자료입니다.`}${R.notes?' '+esc(R.notes):''}</div>`)}
 }
 // ---- 이용 통계 (구글 시트로 전송; IP·기기ID·이름은 보내지 않음) ----
 const STATS_URL='https://script.google.com/macros/s/AKfycbxg_RTBYV63_Q-dNX6KzG95saDiBK0x7B-Pqw_GvVBZ0r5wG3vHLsSg92E2hDRBxum4/exec';
@@ -267,7 +274,7 @@ function renderKB(kb,R){const box=document.getElementById('payback');if(!box)ret
   const d=document.createElement('div');d.id='kb';d.className='ptw';
   d.innerHTML=`<div class="hd"><b>⭐ 주요 브랜드 면세점별 페이백 (%)</b></div><div class="orig" style="margin:2px 0 6px">면세점별로 나눈 이번 달 율표에서 추출 · 한 줄(브랜드·지역)의 값은 모두 같은 날짜의 같은 표에서 가져옴 · 기준일=율표에 적힌 날짜(게시일 아님) · 매장 구분 없는 대행사 목록은 제외 · 숫자를 누르면 원문 · 주황 바탕=그 브랜드 최고 매장</div>${R?checkHtml(R):''}<ul class="kbm">${mob.join('')}</ul><div class="tw kbw"><table class="kbt"><tr><th></th><th class="kd">서울 기준일</th>${SEOUL.map(c=>`<th class="${c==='신라'?'me':''}">${c}</th>`).join('')}<th class="kd">제주 기준일</th>${JEJU.map(c=>`<th class="${c==='제주 신라'?'me':''}">${c}</th>`).join('')}</tr>${rows}</table></div>${R?checkHtml(R,1):''}`;
   const anchor=box.querySelector('.gapbox')||box.querySelector('.ptw');const h2=box.querySelector('h2');if(anchor)anchor.before(d);else if(h2)h2.after(d);else box.prepend(d)}
-async function renderRising(R){const sec=document.getElementById('rising');if(!sec||!(R.rising||[]).length)return;
+async function renderRising(R){const sec=document.getElementById('rising');if(!sec||!(R.rising||[]).length||(R.old&&R.old.rising))return;
   const nk=q=>String(q||'').toLowerCase().replace(/\s+/g,'').replace(/冬季/g,'冬天');
   const seen={};const t0=Date.parse(R.date);let n=0;
   for(const d of DATES){if(d>=R.date)continue;if(t0-Date.parse(d)>7*864e5)break;try{const O=CACHE[d]=CACHE[d]||await loadDay(d);n++;new Set((O.rising||[]).map(r=>nk(Array.isArray(r)?r[0]:(r.q||r)))).forEach(k=>seen[k]=(seen[k]||0)+1)}catch(e){}}
